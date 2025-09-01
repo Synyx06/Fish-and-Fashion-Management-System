@@ -1,0 +1,28 @@
+<?php
+include 'conn.php';
+header('Content-Type: application/json');
+
+$showcase_id = isset($_GET['showcase_id']) ? $_GET['showcase_id'] : null;
+
+if (!$showcase_id) {
+    echo json_encode(['error' => 'No showcase_id provided']);
+    exit;
+}
+
+try {
+    $query = "SELECT DISTINCT category FROM cat WHERE showcase_id = ?";
+    $stmt = $conn->prepare($query);
+    $stmt->bind_param("i", $showcase_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $categories = [];
+    while ($row = $result->fetch_assoc()) {
+        $categories[] = $row;
+    }
+
+    echo json_encode($categories);
+} catch (Exception $e) {
+    echo json_encode(['error' => $e->getMessage()]);
+}
+?>

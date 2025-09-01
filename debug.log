@@ -1,0 +1,20 @@
+Saving profile picture to: uploads/13_profile.png
+Profile picture successfully updated.
+Saving profile picture to: uploads/13_profile.png
+Profile picture successfully saved.
+Database update failed.
+Saving profile picture to: uploads/13_profile.png
+Profile picture successfully saved.
+Database update failed.
+Saving profile picture to: uploads/13_profile.png
+Profile picture successfully saved.
+SQL executed but no rows affected.
+SQL Query: UPDATE users SET profile_picture = 'uploads/13_profile.png' WHERE user_id = 13
+Saving profile picture to: uploads/13_profile.png
+Profile picture successfully saved.
+SQL executed but no rows affected.
+SQL Query: UPDATE users SET profile_picture = 'uploads/13_profile.png' WHERE user_id = 13
+Saving profile picture to: uploads/13_profile.png
+Profile picture successfully saved.
+SQL executed but no rows affected.
+SQL Query: UPDATE users SET profile_picture = 'uploads/13_profile.png' WHERE user_id = 13

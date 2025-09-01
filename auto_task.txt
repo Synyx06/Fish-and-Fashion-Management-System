@@ -1,0 +1,35 @@
+<?php
+include 'conn.php';
+
+// Fetch all tasks
+$taskQuery = "SELECT * FROM tasks WHERE category IN ('guppy', 'flowerhorn')";
+$tasksResult = $conn->query($taskQuery);
+
+if ($tasksResult->num_rows > 0) {
+    while ($task = $tasksResult->fetch_assoc()) {
+        $category = $task['category'];
+        $intervalDays = $task['interval_days'];
+        $message = $task['message'];
+
+        // Get the last reminder for this category
+        $stmt = $conn->prepare("SELECT MAX(created_at) AS last_reminder FROM reminders WHERE category = ?");
+        $stmt->bind_param("s", $category);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $lastReminder = $result->fetch_assoc()['last_reminder'];
+        $stmt->close();
+
+        $nextReminderDate = date('Y-m-d H:i:s', strtotime("$lastReminder + $intervalDays days"));
+
+        // Check if today is equal to or after the next reminder date
+        if (!$lastReminder || strtotime($nextReminderDate) <= time()) {
+            // Insert the new reminder
+            $stmt = $conn->prepare("INSERT INTO reminders (category, time, message, completed, created_at) VALUES (?, ?, ?, 0, NOW())");
+            $currentTime = date('H:i:s');
+            $stmt->bind_param("sss", $category, $currentTime, $message);
+            $stmt->execute();
+            $stmt->close();
+        }
+    }
+}
+$conn->close();

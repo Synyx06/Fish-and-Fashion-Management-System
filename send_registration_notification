@@ -1,0 +1,44 @@
+<?php
+function sendRegistrationNotification($conn, $user_id, $showcase_id, $registration_id) {
+    try {
+        // Get user and event details
+        $sql = "SELECT u.name, s.title 
+                FROM users u 
+                JOIN showcase s ON s.showcase_id = ?
+                WHERE u.user_id = ?";
+                
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("ii", $showcase_id, $user_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $data = $result->fetch_assoc();
+        
+        if (!$data) {
+            error_log("No user or showcase data found");
+            return false;
+        }
+        
+        // Create notification message
+        $message = $data['name'] . " has registered for the event: " . $data['title'];
+        
+        // Insert into registration_notifications table
+        $insert_sql = "INSERT INTO registration_notifications 
+                      (registration_id, user_id, showcase_id, message, created_at, is_read, notification_type) 
+                      VALUES (?, ?, ?, ?, NOW(), 0, 'admin_registration')";
+                      
+        $insert_stmt = $conn->prepare($insert_sql);
+        $insert_stmt->bind_param("iiis", 
+            $registration_id,
+            $user_id, 
+            $showcase_id, 
+            $message
+        );
+        
+        return $insert_stmt->execute();
+        
+    } catch (Exception $e) {
+        error_log("Error sending registration notification: " . $e->getMessage());
+        return false;
+    }
+}
+?>
